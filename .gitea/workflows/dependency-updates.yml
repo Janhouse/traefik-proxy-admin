@@ -7,7 +7,7 @@ on:
 
 jobs:
   update:
-    uses: https://git.janhouse.lv/janhouse/gitea-pnpm-deps-update/.gitea/workflows/run.yml@5d15d3043a7d4ab86271cf1ea1500728af274528
+    uses: https://git.janhouse.lv/janhouse/gitea-pnpm-deps-update/.gitea/workflows/run.yml@65e8bfe009eaf836a7c2116b88bc7074102a4743
     with:
       base-branch: main
       pnpm-version: '10'
@@ -16,3 +16,4 @@ jobs:
       BOT_TOKEN: ${{ secrets.DEPS_BOT_TOKEN }}
       DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
       DISCORD_USER_ID: ${{ secrets.DISCORD_USER_ID }}
+      GH_RELEASES_TOKEN: ${{ secrets.GHCR_ACCESS_TOKEN }}
