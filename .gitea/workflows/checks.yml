@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [23]
+        node-version: [24]
     steps:
       - uses: actions/checkout@v4
 
