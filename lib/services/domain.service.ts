@@ -8,6 +8,7 @@ import type {
   CertificateConfig,
 } from "@/lib/dto/domain.dto";
 import type { Domain } from "@/lib/db/schema";
+import { sortDomains } from "@/lib/domain-sort";
 
 export class DomainService {
   // Helper method to parse certificate configs from JSON string
@@ -42,7 +43,7 @@ export class DomainService {
       })
     );
 
-    return domainsWithServiceCount;
+    return sortDomains(domainsWithServiceCount, "name", "asc");
   }
 
   static async getDomainById(id: string): Promise<DomainResponse | null> {
