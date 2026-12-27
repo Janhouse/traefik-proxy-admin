@@ -2,7 +2,7 @@
 /* Pins the global-config middleware fix: middleware edits flow through
  * `config.globalMiddlewares` (enabling Save via hasUnsavedChanges) and the
  * form uses the same MiddlewareSelect as the service editor. */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, renderHook, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
@@ -54,6 +54,19 @@ const baseConfig: GlobalConfig = {
   defaultEnableDurationMinutes: 720,
 };
 
+beforeAll(() => {
+  // Radix UI Select relies on Pointer Events / scrollIntoView not present in jsdom.
+  if (!HTMLElement.prototype.hasPointerCapture) {
+    HTMLElement.prototype.hasPointerCapture = () => false;
+  }
+  if (!HTMLElement.prototype.releasePointerCapture) {
+    HTMLElement.prototype.releasePointerCapture = () => {};
+  }
+  if (!HTMLElement.prototype.scrollIntoView) {
+    HTMLElement.prototype.scrollIntoView = () => {};
+  }
+});
+
 afterEach(() => cleanup());
 
 describe("ConfigForm middlewares", () => {
@@ -86,6 +99,33 @@ describe("ConfigForm middlewares", () => {
     expect(screen.queryByText(/Configuration Preview/)).toBeNull();
     const link = screen.getByText("Domains page") as HTMLAnchorElement;
     expect(link.getAttribute("href")).toBe("/domains");
+  });
+
+  it("displays Forever when defaultEnableDurationMinutes is null and emits null when Forever is selected", async () => {
+    const user = userEvent.setup();
+    const onConfigChange = vi.fn();
+
+    const { rerender } = render(
+      <ConfigForm config={baseConfig} onConfigChange={onConfigChange} />
+    );
+
+    const trigger = screen.getByRole("combobox");
+    expect(trigger.textContent).toContain("12 hours");
+
+    await user.click(trigger);
+    await user.click(screen.getByRole("option", { name: "Forever" }));
+    expect(onConfigChange).toHaveBeenCalledWith({
+      ...baseConfig,
+      defaultEnableDurationMinutes: null,
+    });
+
+    rerender(
+      <ConfigForm
+        config={{ ...baseConfig, defaultEnableDurationMinutes: null }}
+        onConfigChange={onConfigChange}
+      />
+    );
+    expect(screen.getByRole("combobox").textContent).toContain("Forever");
   });
 });
 
@@ -129,6 +169,64 @@ describe("useConfig", () => {
     ]);
     expect(result.current.hasUnsavedChanges).toBe(false);
     expect(toastMock).toHaveBeenCalledWith("Configuration saved");
+  });
+
+  it("preserves defaultEnableDurationMinutes: null (Forever) on GET and PUT", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init?: RequestInit) => ({
+        ok: true,
+        json: async () =>
+          init?.method === "PUT"
+            ? JSON.parse(String(init.body))
+            : { ...baseConfig, defaultEnableDurationMinutes: null },
+      }))
+    );
+
+    const { result } = renderHook(() => useConfig());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.config.defaultEnableDurationMinutes).toBeNull();
+    expect(result.current.hasUnsavedChanges).toBe(false);
+
+    // Switch to 12h then back to null and save — must stay null, not revert to 720
+    act(() =>
+      result.current.setConfig({
+        ...result.current.config,
+        defaultEnableDurationMinutes: 60,
+      })
+    );
+    await act(() => result.current.handleSave());
+    expect(result.current.config.defaultEnableDurationMinutes).toBe(60);
+
+    act(() =>
+      result.current.setConfig({
+        ...result.current.config,
+        defaultEnableDurationMinutes: null,
+      })
+    );
+    expect(result.current.hasUnsavedChanges).toBe(true);
+
+    await act(() => result.current.handleSave());
+    expect(result.current.config.defaultEnableDurationMinutes).toBeNull();
+    expect(result.current.hasUnsavedChanges).toBe(false);
+  });
+
+  it("defaults omitted defaultEnableDurationMinutes (undefined) to 720", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({
+          globalMiddlewares: [],
+          adminPanelDomain: "localhost:3000",
+          defaultEntrypoints: [],
+        }),
+      }))
+    );
+
+    const { result } = renderHook(() => useConfig());
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.config.defaultEnableDurationMinutes).toBe(720);
   });
 
   it("surfaces save failures as an error toast", async () => {

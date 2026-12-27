@@ -1,7 +1,6 @@
 import "server-only";
 import { db, services } from "@/lib/db";
 import { eq } from "drizzle-orm";
-import { getGlobalConfig } from "./app-config";
 
 class ServiceScheduler {
   private interval: NodeJS.Timeout | null = null;
@@ -63,8 +62,6 @@ class ServiceScheduler {
  */
 export async function checkAndDisableExpiredServices(): Promise<number> {
   try {
-    const globalConfig = await getGlobalConfig();
-    
     const allEnabledServices = await db
       .select()
       .from(services)
@@ -75,10 +72,9 @@ export async function checkAndDisableExpiredServices(): Promise<number> {
     // Check each enabled service for expiration
     for (const service of allEnabledServices) {
       if (service.enabledAt) {
-        // Use service-specific duration, or fall back to global default
-        const durationMinutes = service.enableDurationMinutes ?? globalConfig.defaultEnableDurationMinutes;
-        
-        // If duration is null, service is enabled forever
+        // null/undefined means enabled forever — do not fall back to the global default
+        const durationMinutes = service.enableDurationMinutes;
+
         if (durationMinutes !== null && durationMinutes !== undefined) {
           const expiryTime = new Date(new Date(service.enabledAt).getTime() + (durationMinutes * 60 * 1000));
           

@@ -33,7 +33,10 @@ function normalizeConfig(
       : data.defaultEntrypoint
         ? [data.defaultEntrypoint]
         : [],
-    defaultEnableDurationMinutes: data.defaultEnableDurationMinutes ?? 720,
+    defaultEnableDurationMinutes:
+      data.defaultEnableDurationMinutes === undefined
+        ? 720
+        : data.defaultEnableDurationMinutes,
   };
 }
 

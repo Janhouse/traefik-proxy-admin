@@ -51,9 +51,16 @@ describe("normalizeGlobalConfig", () => {
   it("keeps user values over defaults (incl. explicit null duration = forever)", () => {
     const cfg = normalizeGlobalConfig({
       adminPanelDomain: "admin.example.com",
-      defaultEnableDurationMinutes: null as unknown as number,
+      defaultEnableDurationMinutes: null,
     });
     expect(cfg.adminPanelDomain).toBe("admin.example.com");
     expect(cfg.defaultEnableDurationMinutes).toBeNull();
+  });
+
+  it("falls back to 720 when defaultEnableDurationMinutes is explicitly undefined", () => {
+    const cfg = normalizeGlobalConfig({
+      defaultEnableDurationMinutes: undefined,
+    });
+    expect(cfg.defaultEnableDurationMinutes).toBe(720);
   });
 });

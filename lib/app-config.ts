@@ -13,7 +13,7 @@ export interface GlobalTraefikConfig {
   /** @deprecated legacy single default — migrated into `defaultEntrypoints` on read */
   defaultEntrypoint?: string;
   defaultEntrypoints?: string[];
-  defaultEnableDurationMinutes?: number; // null/undefined = forever, number = minutes
+  defaultEnableDurationMinutes?: number | null; // null = forever, number = minutes
 }
 
 const DEFAULT_CONFIG: GlobalTraefikConfig = {
@@ -33,6 +33,10 @@ export function normalizeGlobalConfig(
 ): GlobalTraefikConfig {
   const { defaultEntrypoint: legacy, ...rest } = saved;
   const merged: GlobalTraefikConfig = { ...DEFAULT_CONFIG, ...rest };
+  if (merged.defaultEnableDurationMinutes === undefined) {
+    merged.defaultEnableDurationMinutes =
+      DEFAULT_CONFIG.defaultEnableDurationMinutes;
+  }
   merged.defaultEntrypoints = Array.isArray(saved.defaultEntrypoints)
     ? saved.defaultEntrypoints.filter(
         (e): e is string => typeof e === "string" && e.length > 0
