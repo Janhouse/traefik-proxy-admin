@@ -52,7 +52,7 @@ function close() {
       <img
         v-for="t in (['light', 'dark'] as const)"
         :key="t"
-        :class="['large', `v-${t}`, { wide }]"
+        :class="['tpa-lightbox-img', 'large', `v-${t}`, { wide }]"
         :src="src(t)"
         :alt="alt"
         :title="wide ? 'Fit to window' : 'Full width'"
@@ -102,21 +102,26 @@ img.large.wide {
   cursor: zoom-out;
 }
 
-.v-dark {
-  display: none;
-}
-
-:global(.dark) .v-light {
-  display: none;
-}
-
-:global(.dark) .v-dark {
-  display: block;
-}
-
 figcaption {
   margin-top: 10px;
   font-size: 13px;
   color: var(--vp-c-text-2);
+}
+</style>
+
+<style>
+.tpa-shot .v-dark,
+.tpa-lightbox-img.v-dark {
+  display: none;
+}
+
+html.dark .tpa-shot .v-light,
+html.dark .tpa-lightbox-img.v-light {
+  display: none;
+}
+
+html.dark .tpa-shot .v-dark,
+html.dark .tpa-lightbox-img.v-dark {
+  display: block;
 }
 </style>
