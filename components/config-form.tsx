@@ -55,11 +55,17 @@ export function ConfigForm({ config, onConfigChange }: ConfigFormProps) {
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="defaultDuration">Default Service Duration</Label>
             <Select
-              value={config.defaultEnableDurationMinutes?.toString() || "null"}
+              value={
+                config.defaultEnableDurationMinutes === null ||
+                config.defaultEnableDurationMinutes === undefined ||
+                Number.isNaN(config.defaultEnableDurationMinutes)
+                  ? "forever"
+                  : config.defaultEnableDurationMinutes.toString()
+              }
               onValueChange={(value) => {
                 // Ignore spurious empty-string events from the Select component
                 if (value === "") return;
-                const duration = value === "null" ? null : parseInt(value);
+                const duration = value === "forever" ? null : parseInt(value, 10);
                 onConfigChange({
                   ...config,
                   defaultEnableDurationMinutes: Number.isNaN(duration as number)
@@ -68,12 +74,15 @@ export function ConfigForm({ config, onConfigChange }: ConfigFormProps) {
                 });
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger id="defaultDuration">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {DURATION_PRESETS.map((preset) => (
-                  <SelectItem key={preset.value?.toString() || "null"} value={preset.value?.toString() || "null"}>
+                  <SelectItem
+                    key={preset.value === null ? "forever" : preset.value.toString()}
+                    value={preset.value === null ? "forever" : preset.value.toString()}
+                  >
                     {preset.label}
                   </SelectItem>
                 ))}

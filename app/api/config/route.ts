@@ -38,6 +38,19 @@ export async function PUT(request: NextRequest) {
       body.defaultEntrypoints = [];
     }
 
+    if (
+      body.defaultEnableDurationMinutes !== undefined &&
+      body.defaultEnableDurationMinutes !== null &&
+      (typeof body.defaultEnableDurationMinutes !== "number" ||
+        !Number.isInteger(body.defaultEnableDurationMinutes) ||
+        body.defaultEnableDurationMinutes <= 0)
+    ) {
+      return NextResponse.json(
+        { error: "Default service duration must be null (forever) or a positive integer" },
+        { status: 400 }
+      );
+    }
+
     await updateGlobalConfig(body);
     
     // Return the updated configuration
