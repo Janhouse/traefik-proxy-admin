@@ -50,6 +50,8 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
+    "@fontsource-variable/geist": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "^16.3.3",

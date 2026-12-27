@@ -59,7 +59,9 @@ Screenshots automatically adapt to your light or dark theme preference.
 
 ## Documentation
 
-Full user and deployment documentation (with interactive light/dark screenshots and search) lives in [`docs/`](docs/index.md) and is built with VitePress:
+Full user, deployment, and reference documentation (with theme-aware screenshots and architecture diagrams) is published at **[https://janhouse.github.io/traefik-manager-docs/](https://janhouse.github.io/traefik-manager-docs/)**.
+
+The documentation source lives in [`docs/`](docs/index.md) and is built with VitePress:
 
 ```bash
 pnpm docs:dev          # Run the VitePress docs site locally

@@ -17,7 +17,9 @@
     "eslint-config-next",
     "vitepress",
     "playwright",
-    "tsx"
+    "tsx",
+    "@fontsource-variable/geist",
+    "@fontsource-variable/geist-mono"
   ],
   "duplicates": {
     "minOccurrences": 3

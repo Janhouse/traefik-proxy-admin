@@ -1,30 +1,58 @@
-# Authentication & Sessions
+# Authentication
 
-Services can be left public or protected by one or more layered authentication methods via Traefik forward-auth and Basic Auth middlewares.
+Every service chooses how it's protected. Authentication is enforced by Traefik calling the panel's **forward-auth** endpoint on each request, so unauthorized traffic never reaches your backend.
 
-## Supported Authentication Methods
+## Methods
 
-1. **None**: Publicly accessible without authentication.
-2. **SSO (OIDC / OAuth2)**: Redirects unauthenticated visitors to your identity provider and authorizes them by user or group claims.
-3. **Shared Links**: Time-limited, one-use URLs generated per service that grant a bounded browser session when redeemed.
-4. **Basic Auth**: Reusable username/password sets managed under **Security** and attached to any number of services.
+- **None** — public access, no authentication.
+- **Shared links** — time-limited, one-use links. Opening a valid link creates a session for a configurable duration, then redirects to a clean URL. Great for temporary access without standing accounts.
+- **SSO (OIDC)** — OAuth2 / OpenID Connect with group- or user-based authorization. SSO settings are configured in the panel and stored in the database. CSRF is protected via state parameters in the SSO flow.
+- **HTTP basic auth** — username/password pairs (htpasswd-style), managed in the panel and attached to a service as a basic-auth middleware.
 
-## Reusable Basic Auth Configurations
-
-Manage shared credential sets on the **Security** page. Passwords are stored as bcrypt hashes, and a single configuration can be referenced by multiple services.
+A service can have more than one security configuration; they're applied in order.
 
 <Shot
   name="security"
-  alt="Security page showing reusable basic-auth configurations and user lists"
-  caption="Reusable basic-auth credential sets shared across services."
+  alt="Security page showing reusable basic-auth configurations and user management"
+  caption="Reusable HTTP basic-auth configurations managed on the Security page."
 />
 
-## Active Sessions
+## How it's enforced (forward-auth)
 
-Authenticated SSO and shared-link sessions are stored in PostgreSQL with an in-memory cache for fast forward-auth verification. The **Sessions** page lets administrators inspect active sessions, view remaining lifetimes, and revoke individual or all sessions immediately.
+<ForwardAuthFlow />
+
+For protected services, the generated router gets a `forwardAuth` middleware pointing at:
+
+```
+http://<adminPanelDomain>/api/auth/verify?serviceId=…&configId=…
+```
+
+On each request Traefik calls this endpoint, which:
+
+1. Reads the request's forwarded headers and any `traefik-token` (from a shared link).
+2. If the service has no enabled security config → allows it.
+3. Validates a shared-link token → creates a session and redirects to a clean URL.
+4. Validates an existing session cookie → extends it and allows the request.
+5. Otherwise returns **401**.
+
+In the [managed bundle](/guide/managed-bundle), Traefik calls this over an internal URL, so it bypasses the basic-auth that protects the panel's own admin route.
+
+## Sessions
 
 <Shot
   name="sessions"
   alt="Sessions page listing active SSO and shared-link sessions with expiry countdowns"
-  caption="Active sessions with user/service details, expiry countdowns, and one-click revocation."
+  caption="Active authenticated sessions with user details, remaining lifetime, and one-click revocation."
 />
+
+- Sessions are **memory-cached with database persistence** for fast validation.
+- Tokens are cryptographically secure random values, stored in `httpOnly` cookies.
+- Session lifetime is tied to the service's enable/auto-disable settings; expired sessions are cleaned up automatically.
+- The **Sessions** page lists active sessions and lets you revoke individual ones or clear them all.
+
+## Panel access vs. service access
+
+Don't confuse the two:
+
+- The auth above protects the **proxied services**.
+- The **admin panel itself** is unauthenticated by default in the externally-managed mode (put it behind your own auth). In the **managed bundle**, the panel's own route is protected by HTTP basic auth from `ADMIN_PANEL_AUTH`.
