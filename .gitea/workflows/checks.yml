@@ -48,3 +48,6 @@ jobs:
 
       - name: Build project
         run: pnpm build
+
+      - name: Build docs
+        run: pnpm docs:build

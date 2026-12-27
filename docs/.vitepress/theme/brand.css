@@ -1,0 +1,108 @@
+:root {
+  --vp-c-brand-1: #12a87f;
+  --vp-c-brand-2: #14b8de;
+  --vp-c-brand-3: #1bbd86;
+  --vp-c-brand-soft: rgba(18, 168, 127, 0.14);
+  --vp-font-family-base: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --vp-font-family-mono: "Geist Mono Variable", ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: linear-gradient(135deg, #14b8de 0%, #12a87f 55%, #1bbd86 100%);
+  --vp-button-brand-bg: var(--vp-c-brand-1);
+  --vp-button-brand-hover-bg: var(--vp-c-brand-2);
+  --vp-code-block-bg: var(--vp-c-bg-alt);
+
+  --tpa-border: #dde3ec;
+  --tpa-border-strong: #cbd4e0;
+  --tpa-bg: #eef1f6;
+  --tpa-card: #ffffff;
+  --tpa-muted: #f4f6fa;
+  --tpa-accent: rgba(18, 168, 127, 0.1);
+  --tpa-foreground: #16202e;
+  --tpa-muted-foreground: #5a6675;
+  --tpa-primary: #12a87f;
+  --tpa-ok: #12a87f;
+  --tpa-warn: #c2820a;
+  --tpa-danger: #d6443f;
+  --tpa-idle: #7a8696;
+  --tpa-shadow: 0 8px 28px -14px rgba(20, 40, 60, 0.22);
+}
+
+.dark {
+  --vp-c-brand-1: #2dd4a7;
+  --vp-c-brand-2: #22d3ee;
+  --vp-c-brand-3: #34d399;
+  --vp-c-brand-soft: rgba(45, 212, 167, 0.16);
+  --vp-home-hero-name-background: linear-gradient(135deg, #22d3ee 0%, #2dd4a7 55%, #34d399 100%);
+
+  --tpa-border: #212c3c;
+  --tpa-border-strong: #2e3d52;
+  --tpa-bg: #0b0f17;
+  --tpa-card: #121a26;
+  --tpa-muted: #161f2e;
+  --tpa-accent: rgba(45, 212, 167, 0.12);
+  --tpa-foreground: #e7eef6;
+  --tpa-muted-foreground: #93a1b3;
+  --tpa-primary: #2dd4a7;
+  --tpa-ok: #2dd4a7;
+  --tpa-warn: #f0b429;
+  --tpa-danger: #f76f6f;
+  --tpa-idle: #66748a;
+  --tpa-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
+}
+
+.vp-doc div[class*="language-"],
+.custom-block {
+  border-radius: 10px;
+}
+
+.tpa-zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tpa-zoom:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.tpa-zoom-hint {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(15, 23, 34, 0.65);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.tpa-zoom-hint svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tpa-zoom:hover .tpa-zoom-hint,
+.tpa-zoom:focus-visible .tpa-zoom-hint {
+  opacity: 1;
+}
+
+.tpa-lightbox-caption {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #cbd5e1;
+  text-align: center;
+}

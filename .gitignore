@@ -61,3 +61,7 @@ mcp.json
 
 # fallow
 .fallow/
+
+# vitepress
+docs/.vitepress/cache/
+docs/.vitepress/dist/

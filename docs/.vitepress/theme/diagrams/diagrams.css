@@ -1,0 +1,256 @@
+/* Theme-aware SVG diagram kit (Diagram, DNode, DEdge, DChip).
+   Uses --tpa-* CSS variables so light and dark themes switch automatically,
+   both inline and inside Lightbox. */
+
+.tpa-diagram {
+  --d-bg: var(--vp-c-bg-alt);
+  margin: 24px 0 30px;
+  padding: 18px 16px 12px;
+  border: 1px solid var(--tpa-border);
+  border-radius: 12px;
+  background: var(--d-bg);
+}
+
+.tpa-diagram svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: var(--vp-font-family-base);
+  overflow: visible;
+}
+
+.tpa-diagram figcaption {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--vp-c-text-2);
+}
+
+.tpa-diagram .tpa-zoom-hint {
+  top: -6px;
+  right: -4px;
+}
+
+.tpa-diagram-lightbox-frame {
+  --d-bg: var(--tpa-bg);
+  padding: 20px;
+  border-radius: 12px;
+  border: 1px solid var(--tpa-border);
+  background: var(--tpa-bg);
+  box-shadow: var(--tpa-shadow);
+}
+
+svg.tpa-diagram-large {
+  display: block;
+  height: auto;
+  font-family: var(--vp-font-family-base);
+  overflow: visible;
+}
+
+/* Boxes */
+.d-node rect {
+  fill: var(--tpa-card);
+  stroke: var(--tpa-border-strong);
+  stroke-width: 1;
+}
+
+.d-node .kicker {
+  font-family: var(--vp-font-family-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--tpa-muted-foreground);
+}
+
+.d-node .title {
+  font-size: 13.5px;
+  font-weight: 600;
+  fill: var(--tpa-foreground);
+}
+
+.d-node .title.mono {
+  font-family: var(--vp-font-family-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.d-node .line {
+  font-size: 11.5px;
+  fill: var(--tpa-muted-foreground);
+}
+
+.d-node.tone-app rect {
+  fill: var(--tpa-accent);
+  stroke: var(--tpa-primary);
+  stroke-width: 1.5;
+}
+
+.d-node.tone-app .kicker {
+  fill: var(--tpa-primary);
+}
+
+.d-node.tone-soft rect {
+  fill: var(--tpa-muted);
+  stroke: var(--tpa-border);
+}
+
+.d-node.tone-ok rect {
+  stroke: var(--tpa-ok);
+  stroke-width: 1.25;
+}
+
+.d-node.tone-ok .kicker {
+  fill: var(--tpa-ok);
+}
+
+.d-node.tone-warn rect {
+  stroke: var(--tpa-warn);
+  stroke-width: 1.25;
+}
+
+.d-node.tone-warn .kicker {
+  fill: var(--tpa-warn);
+}
+
+.d-node.tone-danger rect {
+  stroke: var(--tpa-danger);
+  stroke-width: 1.25;
+}
+
+.d-node.tone-danger .kicker {
+  fill: var(--tpa-danger);
+}
+
+.d-node.tone-ghost rect {
+  fill: none;
+  stroke: var(--tpa-border-strong);
+  stroke-dasharray: 4 4;
+}
+
+/* Grouping areas */
+.d-area {
+  fill: color-mix(in oklab, var(--tpa-card) 55%, transparent);
+  stroke: var(--tpa-border);
+  stroke-dasharray: 3 4;
+}
+
+.d-area-label {
+  font-family: var(--vp-font-family-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--tpa-muted-foreground);
+}
+
+/* Arrows */
+.d-edge polyline {
+  fill: none;
+  stroke: var(--tpa-muted-foreground);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.d-edge polygon {
+  fill: var(--tpa-muted-foreground);
+}
+
+.d-edge.dashed polyline {
+  stroke-dasharray: 5 4;
+}
+
+.d-edge .label {
+  font-size: 11.5px;
+  fill: var(--tpa-foreground);
+  paint-order: stroke;
+  stroke: var(--d-bg);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+
+.d-edge .label.sub {
+  font-size: 10.5px;
+  fill: var(--tpa-muted-foreground);
+}
+
+.d-edge.tone-app polyline {
+  stroke: var(--tpa-primary);
+  stroke-width: 1.8;
+}
+
+.d-edge.tone-app polygon {
+  fill: var(--tpa-primary);
+}
+
+.d-edge.tone-muted polyline {
+  stroke: var(--tpa-idle);
+  stroke-width: 1.15;
+}
+
+.d-edge.tone-muted polygon {
+  fill: var(--tpa-idle);
+}
+
+.d-edge.tone-ok polyline {
+  stroke: var(--tpa-ok);
+}
+
+.d-edge.tone-ok polygon {
+  fill: var(--tpa-ok);
+}
+
+.d-edge.tone-warn polyline {
+  stroke: var(--tpa-warn);
+}
+
+.d-edge.tone-warn polygon {
+  fill: var(--tpa-warn);
+}
+
+.d-edge.tone-danger polyline {
+  stroke: var(--tpa-danger);
+}
+
+.d-edge.tone-danger polygon {
+  fill: var(--tpa-danger);
+}
+
+/* Status pills */
+.d-chip rect {
+  fill: var(--tpa-card);
+  stroke: var(--tpa-border-strong);
+}
+
+.d-chip text {
+  font-size: 11px;
+  font-weight: 500;
+  fill: var(--tpa-foreground);
+}
+
+.d-chip circle {
+  fill: var(--tpa-idle);
+}
+
+.d-chip.tone-ok circle {
+  fill: var(--tpa-ok);
+}
+
+.d-chip.tone-ok rect {
+  stroke: color-mix(in oklab, var(--tpa-ok) 50%, transparent);
+}
+
+.d-chip.tone-warn circle {
+  fill: var(--tpa-warn);
+}
+
+.d-chip.tone-warn rect {
+  stroke: color-mix(in oklab, var(--tpa-warn) 50%, transparent);
+}
+
+.d-chip.tone-app circle {
+  fill: var(--tpa-primary);
+}
+
+.d-chip.tone-danger circle {
+  fill: var(--tpa-danger);
+}
