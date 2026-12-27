@@ -1,0 +1,72 @@
+:root {
+  --vp-c-brand-1: #12a87f;
+  --vp-c-brand-2: #0f8f6c;
+  --vp-c-brand-3: #0d7c5e;
+  --vp-c-brand-soft: rgba(18, 168, 127, 0.14);
+
+  --tpa-border: #dde3ec;
+  --tpa-bg: #eef1f6;
+  --tpa-shadow: 0 8px 28px -14px rgba(20, 40, 60, 0.22);
+}
+
+.dark {
+  --vp-c-brand-1: #2dd4a7;
+  --vp-c-brand-2: #1bbd86;
+  --vp-c-brand-3: #12a87f;
+  --vp-c-brand-soft: rgba(45, 212, 167, 0.16);
+
+  --tpa-border: #212c3c;
+  --tpa-bg: #0b0f17;
+  --tpa-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
+}
+
+.tpa-zoom {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  text-align: left;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tpa-zoom:hover {
+  border-color: var(--vp-c-brand-1);
+}
+
+.tpa-zoom-hint {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(15, 23, 34, 0.65);
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+}
+
+.tpa-zoom-hint svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tpa-zoom:hover .tpa-zoom-hint,
+.tpa-zoom:focus-visible .tpa-zoom-hint {
+  opacity: 1;
+}
+
+.tpa-lightbox-caption {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #cbd5e1;
+  text-align: center;
+}

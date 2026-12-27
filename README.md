@@ -6,22 +6,66 @@ Can be used standalone but built in mind with Headscale and other VPN to expose 
 
 ## Features
 
-- **Dynamic Traefik Configuration**: Automatically generates Traefik configurations from database
-- **Service Management**: Full CRUD operations for proxy services
+- **Multi-Domain Management**: Configure multiple base domains, each with its own certificate resolver, wildcard TLS option, and default flag
+- **Dynamic Traefik Configuration**: Automatically generates Traefik configurations from PostgreSQL
+- **Flexible Service Routing**: Full CRUD for proxy services with subdomain, apex, and custom hostnames, entrypoints, match rules, and auto-disable timers
 - **Multiple Authentication Methods**:
   - No authentication
   - Shared links with expiry
-  - SSO integration with group/user authorization
-- **Session Management**: Memory-cached sessions with admin oversight
-- **Real-time Updates**: Live configuration updates for Traefik
-- **Modern UI**: Built with Next.js 15, TypeScript, and shadcn/ui
+  - SSO integration (OIDC/OAuth2) with group/user authorization
+  - Reusable HTTP Basic Auth credential sets
+- **Live Runtime Explorer**: Read-only view of active Traefik routers, services, middlewares, certificates, and request metrics
+- **Session Management**: Memory-cached sessions with admin oversight and instant revocation
+- **Modern UI**: Built with Next.js 16, React 19, TypeScript, and shadcn/ui (light & dark themes)
 
 ## Screenshots
 
-![screenshot1](docs/screenshots/screenshot1.png "Service list")
-![screenshot3](docs/screenshots/screenshot4.png "Session management")
-![screenshot2](docs/screenshots/screenshot2.png "Global configuration")
-![screenshot3](docs/screenshots/screenshot3.png "Service configuration")
+Screenshots automatically adapt to your light or dark theme preference.
+
+### Dashboard
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/dashboard-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/dashboard-light.webp">
+  <img alt="Dashboard showing multi-domain services, reachability, and live Traefik runtime" src="docs/public/screenshots/dashboard-light.webp">
+</picture>
+
+### Multi-Domain Management
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/domains-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/domains-light.webp">
+  <img alt="Domains table listing multiple base domains with certificate resolvers and wildcard settings" src="docs/public/screenshots/domains-light.webp">
+</picture>
+
+### Services & Traffic
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/services-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/services-light.webp">
+  <img alt="Services list spanning multiple base domains with traffic histograms and reachability chips" src="docs/public/screenshots/services-light.webp">
+</picture>
+
+### Service Configuration
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/service-edit-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/service-edit-light.webp">
+  <img alt="Service editor with base domain selector, hostname mode, and routing rules" src="docs/public/screenshots/service-edit-light.webp">
+</picture>
+
+### Live Traefik Runtime Explorer
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/runtime-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/public/screenshots/runtime-light.webp">
+  <img alt="Runtime explorer showing live Traefik routers, services, and middlewares" src="docs/public/screenshots/runtime-light.webp">
+</picture>
+
+## Documentation
+
+Full user and deployment documentation (with interactive light/dark screenshots and search) lives in [`docs/`](docs/index.md) and is built with VitePress:
+
+```bash
+pnpm docs:dev          # Run the VitePress docs site locally
+pnpm docs:build        # Build the static docs site into docs/.vitepress/dist
+pnpm docs:screenshots  # Regenerate light/dark WebP screenshots via Playwright
+```
 
 ## Architecture
 
@@ -239,24 +283,17 @@ The admin panel will be available at `http://localhost:3000`
 - `GET /api/config` - Get global Traefik configuration
 - `PUT /api/config` - Update global configuration
 
-## Global Configuration
+## Domains & Global Configuration
 
-The admin panel now supports configurable global settings that affect all services:
+### Multi-Domain Configuration
+- Manage any number of **Base Domains** on the **Domains** page (e.g., `apps.example.com`, `internal.example.net`, `demo.example.org`)
+- Each domain has its own **Certificate Resolver** (e.g., `letsencrypt-dns`, `cloudflare-dns`, `letsencrypt-tls`) and **Wildcard Certificate** toggle (`*.domain` to keep service names out of CT logs)
+- Services select a base domain and can route via **subdomain** (`{subdomain}.{domain}`), **apex** (`{domain}`), or **custom** hostnames
 
-### Domain Configuration
-- **Base Domain**: Set the root domain (e.g., `exposed.example.com`)
-- Services become accessible as `{subdomain}.{baseDomain}`
-- Supports wildcard certificates for privacy (no service names in CT logs)
-
-### Certificate Management
-- **Cert Resolver**: Configurable Traefik certificate resolver name
-- Supports DNS challenge mode for wildcard certificates
-- Example: `letsencrypt-dns` for `*.exposed.example.com`
-
-### Middleware Configuration
-- **Global Middlewares**: Applied to all services automatically
-- **Per-Service Middlewares**: Additional middlewares per service
-- Order: Global → Auth (if enabled) → HTTPS redirect → Service-specific
+### Global Settings
+- **Admin Panel Domain**: Hostname used for Traefik forward-auth callbacks and managed-mode routing
+- **Default Entrypoints**: Default Traefik entrypoints pre-selected for new services
+- **Global Middlewares**: Applied to all services automatically, combined with per-service middlewares (Order: Global → Auth → Service-specific)
 
 ## Traefik Configuration
 
