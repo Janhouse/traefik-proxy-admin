@@ -1,4 +1,6 @@
 "use client";
+
+import { useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,9 +12,23 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card, CardContent } from "@/components/ui/card";
-import { Edit, Trash2, Star, Shield, ShieldOff } from "lucide-react";
+import {
+  Edit,
+  Trash2,
+  Star,
+  Shield,
+  ShieldOff,
+  ArrowUp,
+  ArrowDown,
+  ArrowUpDown,
+} from "lucide-react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import type { DomainResponse } from "@/lib/dto/domain.dto";
+import {
+  sortDomains,
+  type DomainSortField,
+  type SortDirection,
+} from "@/lib/domain-sort";
 
 interface DomainsTableProps {
   domains: DomainResponse[];
@@ -21,6 +37,22 @@ interface DomainsTableProps {
 }
 
 export function DomainsTable({ domains, onEdit, onDelete }: DomainsTableProps) {
+  const [sortField, setSortField] = useState<DomainSortField>("name");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("asc");
+
+  const sortedDomains = useMemo(
+    () => sortDomains(domains, sortField, sortDirection),
+    [domains, sortField, sortDirection]
+  );
+
+  const handleSort = (field: DomainSortField) => {
+    if (sortField === field) {
+      setSortDirection((prev) => (prev === "asc" ? "desc" : "asc"));
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+  };
 
   if (domains.length === 0) {
     return (
@@ -44,16 +76,48 @@ export function DomainsTable({ domains, onEdit, onDelete }: DomainsTableProps) {
           <TableHeader>
             <TableRow className="border-b border-[var(--border-soft)]">
               <TableHead className="w-[50px]"></TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Domain</TableHead>
-              <TableHead>Certificate</TableHead>
-              <TableHead>Cert Resolver</TableHead>
-              <TableHead className="text-center">Services</TableHead>
+              <SortableHead
+                label="Name"
+                field="name"
+                activeField={sortField}
+                direction={sortDirection}
+                onSort={handleSort}
+              />
+              <SortableHead
+                label="Domain"
+                field="domain"
+                activeField={sortField}
+                direction={sortDirection}
+                onSort={handleSort}
+              />
+              <SortableHead
+                label="Certificate"
+                field="certificate"
+                activeField={sortField}
+                direction={sortDirection}
+                onSort={handleSort}
+              />
+              <SortableHead
+                label="Cert Resolver"
+                field="certResolver"
+                activeField={sortField}
+                direction={sortDirection}
+                onSort={handleSort}
+              />
+              <SortableHead
+                label="Services"
+                field="services"
+                activeField={sortField}
+                direction={sortDirection}
+                onSort={handleSort}
+                className="text-center"
+                buttonClassName="mx-auto"
+              />
               <TableHead className="w-[120px]">Actions</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {domains.map((domain) => (
+            {sortedDomains.map((domain) => (
               <TableRow key={domain.id} className="border-b border-[var(--border-soft)] last:border-0">
                 <TableCell>
                   {domain.isDefault && (
@@ -132,5 +196,56 @@ export function DomainsTable({ domains, onEdit, onDelete }: DomainsTableProps) {
         </Table>
       </CardContent>
     </Card>
+  );
+}
+
+function SortableHead({
+  label,
+  field,
+  activeField,
+  direction,
+  onSort,
+  className,
+  buttonClassName,
+}: {
+  label: string;
+  field: DomainSortField;
+  activeField: DomainSortField;
+  direction: SortDirection;
+  onSort: (field: DomainSortField) => void;
+  className?: string;
+  buttonClassName?: string;
+}) {
+  const isActive = activeField === field;
+  const ariaSort = isActive
+    ? direction === "asc"
+      ? "ascending"
+      : "descending"
+    : "none";
+
+  return (
+    <TableHead className={className} aria-sort={ariaSort}>
+      <button
+        type="button"
+        onClick={() => onSort(field)}
+        className={`inline-flex items-center gap-1.5 font-medium transition-colors hover:text-foreground ${
+          isActive ? "text-foreground" : ""
+        } ${buttonClassName ?? ""}`}
+      >
+        <span>{label}</span>
+        {isActive ? (
+          direction === "asc" ? (
+            <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
+          ) : (
+            <ArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
+          )
+        ) : (
+          <ArrowUpDown
+            className="h-3.5 w-3.5 text-muted-foreground/50"
+            aria-hidden="true"
+          />
+        )}
+      </button>
+    </TableHead>
   );
 }
